@@ -1,0 +1,654 @@
+<<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>半導體前/後段製程先進檢測技術與業界實務平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #050811;
+            --panel-dark: rgba(11, 17, 33, 0.85);
+            --border-glow: rgba(59, 130, 246, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-purple: #a855f7;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Noto Sans TC', sans-serif;
+            margin: 0; padding: 0; overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.3) 0px, transparent 40%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 40%),
+                radial-gradient(at 50% 100%, rgba(6, 182, 212, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .app-container { display: flex; min-height: 100vh; }
+        
+        /* 側邊欄導覽 */
+        sidebar {
+            width: 290px; background: rgba(7, 10, 19, 0.95);
+            backdrop-filter: blur(20px); border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px 15px; position: fixed; height: 100vh; z-index: 10;
+            display: flex; flex-direction: column; overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            font-family: 'JetBrains Mono', sans-serif; font-weight: 700; font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 25px; display: flex; align-items: center; gap: 10px; padding-left: 10px;
+        }
+
+        .menu-group-title {
+            font-size: 0.72rem; color: #475569; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 1.5px; margin: 15px 0 6px 10px;
+            font-family: 'JetBrains Mono', sans-serif;
+        }
+
+        .menu-item {
+            display: flex; align-items: center; gap: 10px; color: var(--text-secondary);
+            padding: 10px 12px; text-decoration: none; border-radius: 6px;
+            font-size: 0.88rem; font-weight: 500; cursor: pointer; margin-bottom: 2px;
+        }
+
+        .menu-item:hover { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); }
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.02) 100%);
+            color: #ffffff; border-left: 3px solid var(--accent-blue); box-shadow: inset 2px 0 8px rgba(59, 130, 246, 0.05);
+        }
+
+        /* 主內容區域 */
+        main { flex: 1; margin-left: 290px; padding: 40px; min-width: 0; }
+
+        .dashboard-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 20px; margin-bottom: 35px;
+        }
+        .dashboard-header h1 { margin: 0; font-size: 1.8rem; font-weight: 700; color: #fff; }
+        .dashboard-header p { margin: 6px 0 0 0; color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* 模組卡片佈局 */
+        .tech-panel { display: none; }
+        .tech-panel.active { display: block; animation: panelFade 0.3s ease-out; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+
+        .glass-card {
+            background: var(--panel-dark); backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glow); border-radius: 12px; padding: 25px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 1.1rem; font-weight: 600; margin-top: 0; margin-bottom: 15px;
+            color: #fff; display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;
+        }
+        .card-title i { color: var(--accent-cyan); }
+
+        .industry-badge {
+            background: rgba(245, 158, 11, 0.1); color: var(--accent-amber);
+            border: 1px solid rgba(245, 158, 11, 0.2); padding: 4px 10px;
+            border-radius: 4px; font-size: 0.78rem; font-weight: bold;
+            display: inline-flex; align-items: center; gap: 6px; margin-bottom: 15px;
+            font-family: 'JetBrains Mono', sans-serif;
+        }
+        
+        .wiki-badge {
+            background: rgba(168, 85, 247, 0.1); color: var(--accent-purple);
+            border: 1px solid rgba(168, 85, 247, 0.2); padding: 4px 10px;
+            border-radius: 4px; font-size: 0.78rem; font-weight: bold;
+            display: inline-flex; align-items: center; gap: 6px; margin-bottom: 15px;
+            font-family: 'JetBrains Mono', sans-serif;
+        }
+
+        p { line-height: 1.6; color: #cbd5e1; font-size: 0.93rem; margin-top: 0; }
+
+        .tech-list { padding-left: 18px; margin: 0; color: #cbd5e1; }
+        .tech-list li { margin-bottom: 12px; font-size: 0.9rem; line-height: 1.6; }
+        .tech-list strong { color: #fff; }
+
+        /* 表格樣式 */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+        .data-table th { background: rgba(15, 23, 42, 0.8); color: #fff; padding: 12px; text-align: left; border-bottom: 2px solid rgba(255,255,255,0.1); }
+        .data-table td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text-secondary); vertical-align: top; line-height: 1.5; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); color: #fff; }
+
+        /* 工作流步進器 */
+        .workflow-box { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        .wf-step { display: flex; background: rgba(255,255,255,0.01); padding: 12px 18px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.03); align-items: center; gap: 15px; }
+        .wf-num { background: var(--accent-blue); color: #fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; font-family: 'JetBrains Mono'; }
+        .wf-text { font-size: 0.9rem; color: #e2e8f0; }
+        .wf-text strong { color: var(--accent-cyan); }
+
+        .metric-box { background: rgba(255,255,255,0.01); border-radius: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.03); text-align: center; }
+        .metric-val { font-family: 'JetBrains Mono', sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--accent-green); }
+        .metric-lbl { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-top: 4px; }
+
+        /* PDF 閱讀器專用樣式 */
+        .pdf-viewer-container {
+            width: 100%; height: 600px; border-radius: 8px; overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1); background: #0f172a; margin-top: 15px;
+        }
+        .pdf-viewer-container iframe { width: 100%; height: 100%; border: none; }
+        
+        .pdf-download-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+            color: #fff; text-decoration: none; padding: 12px 24px;
+            border-radius: 6px; font-weight: 600; font-size: 0.92rem;
+            margin-bottom: 20px; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+        }
+        .pdf-download-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5); color: #fff; }
+
+        @keyframes panelFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 1200px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } sidebar { width: 70px; } .sidebar-brand span, .menu-group-title, .menu-item span { display: none; } main { margin-left: 70px; padding: 20px; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- 智慧導覽側邊欄 -->
+    <sidebar>
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-microchip"></i> <span>FAB_INSPECT_PRO</span>
+        </div>
+        
+        <div class="menu-group-title" style="color: var(--accent-purple); font-weight: 700;">★ 核心專案報告 (Project)</div>
+        <div class="menu-item active" onclick="showPanel('report')"><i class="fa-solid fa-file-invoice"></i> <span>封裝 NDT 實作報告</span></div>
+
+        <div class="menu-group-title">前段物性與結構分析 (FAB Nanolab)</div>
+        <div class="menu-item" onclick="showPanel('xrd')"><i class="fa-solid fa-radiation"></i> <span>XRD 晶體繞射</span></div>
+        <div class="menu-item" onclick="showPanel('sem')"><i class="fa-solid fa-atom"></i> <span>SEM 電子顯微鏡</span></div>
+        <div class="menu-item" onclick="showPanel('wli')"><i class="fa-solid fa-wave-square"></i> <span>WLI 白光干涉儀</span></div>
+        <div class="menu-item" onclick="showPanel('afm')"><i class="fa-solid fa-compass-drafting"></i> <span>AFM 原子力顯微鏡</span></div>
+        <div class="menu-item" onclick="showPanel('raman')"><i class="fa-solid fa-fingerprint"></i> <span>Raman 拉曼光譜</span></div>
+        
+        <div class="menu-group-title">後段自動化與品管 (Inline QC)</div>
+        <div class="menu-item" onclick="showPanel('cit')"><i class="fa-solid fa-gauge-high"></i> <span>CIT 晶片巡檢技術</span></div>
+        <div class="menu-item" onclick="showPanel('aoi')"><i class="fa-solid fa-eye"></i> <span>AOI 自動光學檢查</span></div>
+        <div class="menu-item" onclick="showPanel('axi')"><i class="fa-solid fa-bolt"></i> <span>AXI 智慧 X 光檢查</span></div>
+        
+        <div class="menu-group-title">先進封裝前沿 (Advanced Tech)</div>
+        <div class="menu-item" onclick="showPanel('cowos')"><i class="fa-solid fa-cubes"></i> <span>CoWoS 核心檢測鏈</span></div>
+        <div class="menu-item" onclick="showPanel('tgv')"><i class="fa-solid fa-code-compare"></i> <span>TGV vs TSV 矩陣</span></div>
+    </sidebar>
+
+    <!-- 右側動態主要內容板 -->
+    <main>
+        
+        <!-- ==================== PAGE: REPORT ==================== -->
+        <div id="panel-report" class="tech-panel active">
+            <div class="dashboard-header">
+                <div>
+                    <p>Academic & Industry Integration Project / 00</p>
+                    <h1>IC 封裝內部微小氣孔與界面層離缺陷之進階無損檢測研究</h1>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-circle-nodes"></i>專案背景與核心動機 (Motivation)</div>
+                    <p>IC 封裝具備保護晶片與建立可靠電氣連接的核心功能。然而，在複雜的固化製程中衍生出的內部缺陷會嚴重侵蝕封裝可靠度。為達成 100% 非破壞性探傷，本研究全面導入 <strong>X-ray CT（電腦斷層）</strong> 與 <strong>SAM（掃描聲學顯微鏡）</strong>，針對封裝兩大惡性瑕疵進行非破壞性深度追蹤。 </p>
+                    <div class="industry-badge"><i class="fa-solid fa-industry"></i> 業界對接：OSAT 廠（日月光/力成）後段封裝可靠度失效分析（FA）標準工作流</div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-bullseye"></i>檢測雙核心目標定義 (Target)</div>
+                    <ul class="tech-list">
+                        <li><strong>01 內部氣孔 (Void)：</strong> 通常好發於<strong>晶片黏著 (Die Attach)</strong> 製程[cite: 12]。空氣間隙夾層會使熱阻急劇飙升、限縮熱耗散，最終引發晶片局部熱崩潰[cite: 12]。</li>
+                        <li><strong>02 界面層離 (Delamination)[cite: 12]：</strong> 好發於晶片、基板、Epoxy 或 Molding Compound 交界界面[cite: 12]。在熱循環應力下極易<strong>催生封裝體裂紋 (Cracks)</strong> 並導致電氣失效[cite: 12]。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-title"><i class="fa-solid fa-arrows-spin"></i>整合型智慧檢測工作流 (Testing Flow)[cite: 12]</div>
+                <div class="workflow-box">
+                    <div class="wf-step"><div class="wf-num">1</div><div class="wf-text"><strong>樣品準備 (Preparation)[cite: 12]：</strong> 歷經 Wafer Fabrication[cite: 12] 與 Die Attach[cite: 12]，在晶片黏著階段完成電路架構[cite: 12]。</div></div>
+                    <div class="wf-step"><div class="wf-num">2</div><div class="wf-text"><strong>X-ray CT 3D 三維斷層掃描[cite: 12]：</strong> 進行多角度高能透視[cite: 12]，精密鎖定封裝體內部深埋的<strong>氣孔缺陷 (Void Detection)[cite: 12]</strong>。</div></div>
+                    <div class="wf-step"><div class="wf-num">3</div><div class="wf-text"><strong>模塑封裝與 SAM 聲學探傷[cite: 12]：</strong> 黑膠模塑（Molding）後[cite: 12]，全面施加超音波耦合掃描[cite: 12]，精確擷取<strong>界面層離 (Delamination Detection)[cite: 12]</strong>。</div></div>
+                    <div class="wf-step"><div class="wf-num">4</div><div class="wf-text"><strong>缺陷分級與產線參數優化[cite: 12]：</strong> 完成缺陷分類（Classification）[cite: 12]，將幾何數據實時反饋前段機台以優化製程良率[cite: 12]。</div></div>
+                </div>
+            </div>
+
+            <!-- PDF 閱讀器 -->
+            <div class="glass-card">
+                <div class="card-title"><i class="fa-solid fa-file-pdf" style="color: var(--accent-red);"></i> 完整期末報告學術文獻檢視區 (Full Project Report)</div>
+                <p>下方為本研究小組提交之完整學術專案成果報告書，支援在線即時查閱與高解析度下載：</p>
+                <a href="project-report.pdf" target="_blank" class="pdf-download-btn"><i class="fa-solid fa-arrow-down-to-line"></i> 點擊在新分頁開啟 / 下載完整 PDF 報告</a>
+                <div class="pdf-viewer-container">
+                    <iframe src="project-report.pdf#toolbar=1" type="application/pdf"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: XRD (大幅擴充版) ==================== -->
+        <div id="panel-xrd" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>FAB Nanolab / 01</p>
+                    <h1>XRD (X-ray Diffraction) 晶體繞射量測技術</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-hardware"></i> 1. 儀器硬體架構解剖 (Hardware Anatomy)</div>
+                    <ul class="tech-list">
+                        <li><strong>X-ray Tube（X光射線管）[cite: 12]：</strong> 利用高壓電場加速電子流，高速撞擊金屬靶材（如銅靶 Cu），激發出高強度、具備特定單色波長 $\lambda$ 的 X 射線束[cite: 12]。</li>
+                        <li><strong>Goniometer（精密測角儀）[cite: 12]：</strong> 控制 X-ray 射線管與偵測器繞著樣品中心進行極為精密、高同步性的角度 $\theta$ 連續運動運動，步進解析度達萬分之一度[cite: 12]。</li>
+                        <li><strong>Detector Array（數位偵測器陣列）[cite: 12]：</strong> 實時捕捉樣品內部晶面散射回來的相干 X 光子，直接轉成電子訊號並記錄其即時計數強度（Intensity）[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-flask"></i> 2. 實驗運作流程 (Workflow)</div>
+                    <div class="workflow-box">
+                        <div class="wf-step"><div class="wf-num">1</div><div class="wf-text"><strong>樣品精密置中：</strong>將晶圓或待測粉末置於測角儀絕對中心（Sample Stage）[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">2</div><div class="wf-text"><strong>同動聯動掃描：</strong>X光管與偵測器以 $1:1$（或特定偏壓）繞行樣品，全面改變入射角 $\theta$[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">3</div><div class="wf-text"><strong>晶格相干調變：</strong>X光穿透樣品，若滿足布拉格方程式 $n\lambda = 2d\sin\theta$，即激發強烈的**相干相長干涉（Constructive Interference）**，於特定角度噴發強烈繞射峰[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">4</div><div class="wf-text"><strong>數據指紋比對：</strong>偵測器記錄訊號並輸出 Diffractogram 繞射圖譜，對接資料庫完成晶相鑑定[cite: 12]。</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-square-poll-vertical"></i> 3. 診斷解讀 Dashboard (Decoding the Peaks)</div>
+                    <ul class="tech-list">
+                        <li><strong>特徵峰值角度（Peak Position）[cite: 12]：</strong> 反映晶面間距 $d$[cite: 12]。若峰值相較標準資料庫發生**角度偏移**，代表材料內部存在**晶格畸變與微觀殘留應力（Strain）**[cite: 12]。</li>
+                        <li><strong>峰值半高寬（FWHM）[cite: 12]：</strong> 指示晶粒尺寸（Crystallite Size）與結晶度[cite: 12]。**特徵峰越細銳（FWHM極小）**代表晶粒 domain 巨大、具備完美的長程有序結構（Crystalline）[cite: 12]；**特徵峰矮胖模糊（FWHM極寬）**則代表非晶相（Amorphous）[cite: 12]。</li>
+                        <li><strong>峰值積分強度（Peak Intensity）[cite: 12]：</strong> 直接對應多相混合物中該特定物相的相對晶體質量百分比（Weight Percentage），可用於**定量相分析**[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="industry-badge"><i class="fa-solid fa-building-shield"></i> 業界對接：台積電前段產線 3nm / 2nm GAA 奈米片外延良率控制</div>
+                    <p>在前段薄膜沉積（CVD）或磊晶（Epitaxy）機台旁，XRD 是不可或缺的 Inline 檢測核心：</p>
+                    <ul class="tech-list">
+                        <li><strong>SiGe 外延應變通道控制：</strong> 精密監控 SiGe 通道層因晶格錯配（Mismatch）而刻意營造的應變狀態（Strain State），防止應力過大衍生晶格位錯（Dislocation），確保電子遷移率達到規格極限。</li>
+                        <li><strong>多相混雜解離（Deconvolution）：</strong> 產線薄膜往往多相混雜，透過高階演算法將重疊的訊號進行**數學解離**，精確算出高 K 介電層（如 HfO2）中鐵電相與順電相的比例，預防漏電流。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: SEM (大幅擴充版) ==================== -->
+        <div id="panel-sem" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>FAB Nanolab / 02</p>
+                    <h1>SEM (Scanning Electron Microscopy) 掃描電子顯微鏡</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-hardware"></i> 1. 儀器硬體架構解剖 (Hardware Anatomy)</div>
+                    <ul class="tech-list">
+                        <li><strong>Electron Gun（電子槍）[cite: 12]：</strong> 包含鎢絲（W Filament）或場發射結晶發射源（FEG）[cite: 12]。透過熱激發或強電場拉出極細的高能電子束流[cite: 12]。</li>
+                        <li><strong>Electromagnetic Lenses（電磁透鏡組）[cite: 12]：</strong> 包含聚光鏡（Condenser）與物鏡（Objective）[cite: 12]。不用玻璃透鏡，而是利用磁場精密壓縮電子束斑（Spot Size），控制束流發散度並校正像散（Astigmatism）[cite: 12]。</li>
+                        <li><strong>Scanning Coils（掃描線圈）[cite: 12]：</strong> 偏轉電子束，控制其在晶圓表面上進行 pixel-by-pixel 的**飛點掃描（Raster Scanning）**，逐點收集數據拼湊出二維高階結構圖[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-flask"></i> 2. 實驗運作流程 (Workflow)</div>
+                    <div class="workflow-box">
+                        <div class="wf-step"><div class="wf-num">1</div><div class="wf-text"><strong>腔體抽至高真空：</strong>啟動 Rotary + Turbo 雙泵浦，將腔體抽至極致真空，防止電子束受空氣分子碰撞衰減[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">2</div><div class="wf-text"><strong>高壓加速與聚焦：</strong>電子槍射出電子束，經電磁透鏡組壓縮聚焦至奈米級極小斑點[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">3</div><div class="wf-text"><strong>二次激發與收集：</strong>電子束轟擊晶圓表面，激發出二次電子（SE）與背向散射電子（BSE）[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">4</div><div class="wf-text"><strong>訊號放大與造影：</strong>探測器（如 ET Detector）收集訊號，同步搭配螢幕輸出影像[cite: 12]。</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-sliders"></i> 3. 三大硬體操縱權衡（The Operator's Dashboard）</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>操縱參數 (Parameters)</th><th>調高 (High Value) 的物理效應</th><th>調低 (Low Value) 的物理效應</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>加速電壓 (Accelerating Voltage)[cite: 12]</strong></td><td>電子束穿透深，訊號雜訊比（S/N）好；但**會犧牲晶圓最表面的細微形貌**，且極易引發樣品充電（Charging）燒毀[cite: 12]。</td><td>穿透極淺，能呈現極緻的**超表面形貌細節**，適合觀測嬌嫩的導電性差材料[cite: 12]。</td></tr>
+                            <tr><td><strong>光圈/斑點大小 (Aperture / Spot Size)[cite: 12]</strong></td><td>電子束流大，畫面極度明亮高對比；但**解析度差，景深大幅縮減**[cite: 12]。</td><td>解析度與空間解析極好，景深極深；但**畫面會變得很暗**，需拉長 dwell time 收集訊號[cite: 12]。</td></tr>
+                            <tr><td><strong>工作距離 (Working Distance)[cite: 12]</strong></td><td>電子束掃描半徑大，**景深大幅提升**，立體凹凸不平的樣品都能同時對焦清晰[cite: 12]；但解析度略降。</td><td>電磁物鏡光路縮短、像差大幅降低，**能壓榨出極限解析度（Resolution Max）**；但對焦窗口變極窄[cite: 12]。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="glass-card">
+                    <div class="industry-badge"><i class="fa-solid fa-building-shield"></i> 業界對接：CD-SEM 線上線寬品管與 FIB-SEM 故障分析</div>
+                    <p>在晶圓代工大廠內，SEM 分佈於兩大戰略位置：</p>
+                    <ul class="tech-list">
+                        <li><strong>CD-SEM 線上全自動化檢測：</strong> 專職黃光微影製程後的臨界尺寸（Critical Dimension）量測，能在幾秒內自動對焦、自動計算出幾奈米的 Gate 寬度，量測邊緣粗糙度（LER），不符規格即刻線上攔截。</li>
+                        <li><strong>FIB-SEM 故障分析（FA）：</strong> 當晶片測試失效，利用雙束系統，一邊用聚焦離子束（FIB）像打樁機一樣切出晶片截面，一邊用高解析 SEM 側向觀測多層導線形貌，揪出內埋顆粒或短路。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: WLI (大幅擴充版) ==================== -->
+        <div id="panel-wli" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>Characterization Techniques / 03</p>
+                    <h1>WLI (White Light Interferometry) 非接觸白光干涉儀</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-hardware"></i> 1. 儀器硬體架構解剖 (Hardware Anatomy)</div>
+                    <ul class="tech-list">
+                        <li><strong>Broadband Light Source（寬頻光源）[cite: 12]：</strong> 採用 LED 或鹵素燈[cite: 12]。與雷射不同，它具備**極低的物理相干長度（Low Coherence）**，這反而成為它能精確判定 Z 軸高度的天然優勢[cite: 12]。</li>
+                        <li><strong>Mirau Interferometer（米勞干涉物鏡）[cite: 12]：</strong> 核心構造！內建一塊**分光鏡（Beamsplitter）**與固定參考鏡（Reference Mirror），將光束對半分成兩路[cite: 12]。</li>
+                        <li><strong>Piezo Actuator（壓電陶瓷驅動器）[cite: 12]：</strong> 驅動干涉物鏡進行奈米級極其精密的 Z 軸動態上下垂直位移，實施高度尋跡掃描[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-flask"></i> 2. 實驗運作流程 (Workflow)</div>
+                    <div class="workflow-box">
+                        <div class="wf-step"><div class="wf-num">1</div><div class="wf-text"><strong>分光雙光路建立：</strong>白光射入物鏡，分光鏡將光一分為二：一路打向參考鏡，一路打向樣品表面[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">2</div><div class="wf-text"><strong>反射與條紋調變：</strong>兩路光原路反射並在分光鏡匯合，在相干視窗內引發**相長（亮帶）與相消（暗帶）干涉**[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">3</div><div class="wf-text"><strong>Z軸動態掃描（CSI）：</strong>壓電Actuator推動垂直掃描，相機逐張抓取動態條紋，記錄下每個像素點對比度達到最大值的特徵位置（Correlogram）[cite: 12]。</div></div>
+                        <div class="wf-step"><div class="wf-num">4</div><div class="wf-text"><strong>3D 數字地形重建：</strong>演算法計算出每個 Voxel 的絕對坐標，瞬間將 2D 條紋圖像重構成真 3D 微觀風景[cite: 12]。</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-chart-bar"></i> 3. 診斷解讀與分析矩陣 (Extracted Metrics)</div>
+                    <ul class="tech-list">
+                        <li><strong>表面粗糙度參數矩陣（Sa, Sq, Ra）：</strong> 網頁系統能自動導出高度變異數，**Sa（算術平均粗糙度）與 Sq（均方根粗糙度）**，精準量化表面微觀不平整度[cite: 12]。</li>
+                        <li><strong>穿透式薄膜厚度量測：</strong> 當遭遇小於等於 $2\,\mu\text{m}$ 的透明薄膜（如 SiO2 氧化層），白光能同時反射外表面與內界面，產生雙重干涉包絡線，**無損計算出極薄薄膜的精確厚度**[cite: 12]。</li>
+                        <li><strong>缺陷盲區限制：</strong> WLI 無法量測**光穿透且不具反射介面的材料（如全透明無反光的玻璃載板）**，此類樣品會引發相位雜訊超標[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="industry-badge"><i class="fa-solid fa-building-shield"></i> 業界對接：CMP 拋光粗糙度監控與大面積 Wafer Warpage 翹曲量測</div>
+                    <p>工業自動化端，WLI（如 Bruker Contour 系列）是產線的頂級光學尺：</p>
+                    <ul class="tech-list">
+                        <li><strong>CMP（化學機械拋光）後檢：</strong> 晶圓經歷大面積化學機械拋光後，WLI 負責進行全片式微觀粗糙度掃描，防範局部拋光不均導致的碟形下陷（Dishing）瑕疵，避免下一層導線微影失焦。</li>
+                        <li><strong>自動大面積拼接（Stitching）：</strong> 系統支援自動化多圖拼接，能對高達 8吋或 12吋的晶圓進行廣域掃描，精確繪製出晶圓因製程高溫應力導致的**全片翹曲（Warpage）與熱應力地圖**，避免晶圓脆裂。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: AFM (大幅擴充版) ==================== -->
+        <div id="panel-afm" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>FAB Nanolab / 04</p>
+                    <h1>AFM (Atomic Force Microscopy) 原子力顯微鏡</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-hardware"></i> 1. 儀器硬體架構解剖 (Hardware Anatomy)</div>
+                    <ul class="tech-list">
+                        <li><strong>Cantilever & Sharp Tip（懸臂與探針）[cite: 12]：</strong> 由半導體微影製程蝕刻而成的超彈性矽或氮化矽彈簧片，前端針尖的曲率半徑小於 $10\,\text{nm}$，負責親自「感應」微觀表面[cite: 12]。</li>
+                        <li><strong>Laser & PSPD（雷射與四象限光電感測器）[cite: 12]：</strong> 採用**光點反彈放大法（Beam Bounce Method）**[cite: 12]。雷射打在懸臂背面反射至 PSPD，將懸臂極微小的奈米級微動扭轉，等比放大數千倍變成可控的差分電流訊號[cite: 12]。</li>
+                        <li><strong>Piezoelectric Scanner（壓電陶瓷掃描器）[cite: 12]：</strong> 利用壓電材料施加電壓後產生微小形變的特性，控制探針或樣品台進行極致、超高解析度的 XYZ 三軸精密位移[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-compass"></i> 2. 三大造影工作模式與物理機制矩陣</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>工作模式 (Modes)</th><th>主導力學範疇 (Forces)[cite: 12]</th><th>硬體運作特徵[cite: 12]</th><th>物理優缺點與盲區[cite: 12]</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>接觸模式 (Contact)[cite: 12]</strong></td><td>排斥力 regime（距離 &lt; 0.5 nm）[cite: 12]</td><td>針尖緊貼表面「拖曳刮擦」，回饋迴路維持固定的懸臂彎曲變形量[cite: 12]。</td><td>掃描速度最快、解析度高；但**極易刮傷、損毀、弄髒嬌嫩的晶圓表面結構**[cite: 12]。</td></tr>
+                            <tr><td><strong>非接觸模式 (Non-Contact)[cite: 12]</strong></td><td>吸引力 regime（距離 0.5-10 nm）[cite: 12]</td><td>懸臂在樣品上方數奈米處高頻振盪，感應微弱吸引力導致的頻率/振幅改變[cite: 12]。</td><td>**樣品與針尖完全零損傷、近乎無限壽命**；但因引力微弱，在大氣環境下極易受超表面吸附水膜干擾失焦，通常**嚴格限制在超高真空（UHV）環境**[cite: 12]。</td></tr>
+                            <tr><td><strong>輕敲模式 (Tapping)[cite: 12]</strong></td><td>間歇性/混合力學區[cite: 12]</td><td>驅動器控制懸臂做大振幅垂直往復振盪（20-100 nm），針尖像啄木鳥一樣「間歇性輕敲表面」[cite: 12]。</td><td>半導體產線默認標準模式。**完美平衡了空間超高解析度，同時免除了致命的側向刮擦剪切力**，不傷結構[cite: 12]。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> 3. 診斷極限與探針效應（Tip Convolution）</div>
+                    <ul class="tech-list">
+                        <li><strong>探針捲積效應（Tip Convolution）[cite: 12]：</strong> 網頁核心警示！AFM 產出的影像是樣品真實幾何與探針針尖幾何的**「數學卷積結晶」**[cite: 12]。若探針因磨損變鈍（低縱橫比 Blunt Tip），當掃描陡峭的高深寬比垂直峭壁時，會提早碰撞邊緣，導致圖像上的電路外觀被**人為放大變寬、產生嚴重的失真偽影**[cite: 12]。</li>
+                        <li><strong>Piezo 掃描範圍極限：</strong> 壓電晶體物理形變極限通常限制在 X-Y軸小於 $100\,\mu\text{m}$，Z軸高度小於 $10\,\mu\text{m}$，因此它**完全無法進行巨觀、低放大倍率的導航造影**[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="wiki-badge"><i class="fa-solid fa-flask-vial"></i> 4. 高階衍生分析擴充模式 (Advanced Analytical Modes)</div>
+                    <p>當前 AFM 已跳脫單純的「高度相機」，演進為多維度物理測試儀[cite: 12]：</p>
+                    <ul class="tech-list">
+                        <li><strong>力曲線測試（Force Curves）[cite: 12]：</strong> 關閉 XY 軸掃描，將針尖垂直下壓扎入單一坐標再提起來（Z-Axis Only）[cite: 12]。透過 Hooke's Law（$F=-kx$）精密計算出該奈米節點的**微觀彈性模數、硬度（Stiffness）與表面黏著力（Adhesion）**[cite: 12]。</li>
+                        <li><strong>舉升模式（Lift Mode）[cite: 12]：</strong> 雙過路工法！第一趟先掃描地形（Topographic Tap）；第二趟探針自動舉升 10 nm，沿著完全平行的軌跡二度凌空滑過，扣除地形雜訊後，**純粹隔離並精確擷取地表的磁力線（MFM）或微觀電力線（EFM）分佈**[cite: 12]。</li>
+                        <li><strong>SCM（掃描電容量測）：</strong> 透過導電探針量測微幅電容變化，直接繪製出 IC 內部肉眼不可見的 **N型 / P型半導體摻雜物（Doping）載子濃度分佈圖**[cite: 12]。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: RAMAN ==================== -->
+        <div id="panel-raman" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>FAB Nanolab / 05</p>
+                    <h1>Raman Spectroscopy 拉曼光譜分析技術</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-hardware"></i> 1. 儀器硬體架構解剖 (Hardware Anatomy)</div>
+                    <ul class="tech-list">
+                        <li><strong>Laser Source（單色激發雷射）[cite: 12]：</strong> 必須提供能量極高、波長完全單一的強烈單色光束（如 532nm 或 785nm），因為拉曼散射機率極低，需高光子密度進行激發[cite: 12]。</li>
+                        <li><strong>Rayleigh Filter（瑞利濾光片/陷波濾鏡）[cite: 12]：</strong> 關鍵核心組件！彈性散射的瑞利光子數量比拉曼光子巨大百萬倍，該濾鏡負責**徹底封殺並過濾掉壓倒性的瑞利強光**，只放行微弱的拉曼散射光子進入光譜儀[cite: 12]。</li>
+                        <li><strong>Grating & CCD Detector（光柵與電荷耦合感測器）[cite: 12]：</strong> 分光光柵將通過的拉曼光依波長（能量）精準分光劈開，投影至高敏冷卻型 CCD 陣列上，將捕獲的光子數轉換成對應的數位強度波峰[cite: 12]。</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-square-poll-horizontal"></i> 2. 診斷解讀 Dashboard (Decoding the Peaks)</div>
+                    <ul class="tech-list">
+                        <li><strong>特徵峰中心坐標（Peak Position）[cite: 12]：</strong> 標定化學鍵的特定振動模式。當峰值相較於標準鬆弛狀態發生**對稱性左移或右移（Peak Shifts）**，代表材料內部承受著晶格拉伸應力或壓縮應力（Strain State）[cite: 12]。</li>
+                        <li><strong>峰值半高寬（FWHM）[cite: 12]：</strong> 指示材料的微觀晶格完好度。**峰形越細銳、窄化（FWHM小）**結晶性（Crystallinity）越接近單晶近乎完美；**峰形矮胖扁平（FWHM寬）**則代表晶格排列嚴重紊亂或走向非晶態[cite: 12]。</li>
+                        <li><strong>常溫下的光譜優化：</strong> 在室溫標準分析中，因為絕大多數分子都處於能量最低的基態（Ground State），所以光譜儀**全面優化並只量測斯托克斯散射（Stokes Raman，光子能量變小、波長變長）**，因為逆斯托克斯散射（Anti-Stokes）發生的統計機率在常溫下極低[cite: 12]。</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> 3. 技術盲區與互補限制 (Limitations Matrix)</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>拉曼核心技術缺口</th><th>衍生嚴重問題</th><th>產線應對與硬體緩解策略[cite: 12]</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>強烈螢光背景干擾 (Fluorescence)[cite: 12]</strong></td><td>材料天然的強烈光致發光（Fluorescence）會像海嘯一樣完全淹沒、淹死微弱的拉曼光譜特徵峰[cite: 12]。</td><td>**更換不同波長的激發雷射（如切換至 785nm 或紅外光近紅外光 1064nm）**，避開分子電子能階跳躍的發光區[cite: 12]。</td></tr>
+                            <tr><td><strong>高功率局部熱毀損[cite: 12]</strong></td><td>雷射聚焦焦點極小、能量密度過高，極易將晶圓表面的超薄結構或有機光阻直接燒焦黑化[cite: 12]。</td><td>大幅調低雷射輸出功率，或**改採動態連續低劑量線性掃描（Continuous Low-Dose Scanning）**[cite: 12]。</td></tr>
+                            <tr><td><strong>缺乏元素本質 data[cite: 12]</strong></td><td>拉曼光譜只能讀取「化學鍵振動」，它**完全無法直接告訴你樣品的基礎化學元素成分**[cite: 12]。</td><td>**必須實施雙軌互補**：將 Raman 與電子顯微鏡能譜儀（EDS）或 X 光電子能譜儀（XPS）進行二合一聯動分析[cite: 12]。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-scale-balanced"></i> 4. 終極比對：拉曼光譜 vs 紅外光譜 (Raman vs IR)</div>
+                    <p>這兩大光譜常常混淆，請牢記核心的物性選擇指標：</p>
+                    <ul class="tech-list">
+                        <li><strong>選用拉曼光譜儀（Raman）：</strong> 物理要求為分子振動必須造成**極化率張量（Polarizability Tensor）的動態改變**[cite: 12]。最擅長偵測**對稱性極高的共價鍵結構**（如純矽 Si-Si、Si-Ge 鍵、或者是石墨烯 C-C 碳雙鍵互連）[cite: 12]。且拉曼對水訊號極弱，**可以直接量測水溶液樣品**[cite: 12]。</li>
+                        <li><strong>選用紅外光譜儀（FTIR）：</strong> 物理要求為分子振動必須引發**淨偶極矩（Permanent Dipole Moment）的動態變更**[cite: 12]。最擅長偵測**極性強烈的離子共價鍵**（如 C=O, O-H 鍵）。缺點是水分子在紅外光區有極度恐怖的吸收海嘯，**絕不能用於水溶液檢測**[cite: 12]。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: CIT ==================== -->
+        <div id="panel-cit" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>Inline QC / 01</p>
+                    <h1>CIT (Chip Inspection Technology) 晶片智慧巡檢與製程閉環控制</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 1. 核心電漿生成與表面活化機制</div>
+                    <p>CIT 技術是一套將物理洗淨、表面改性與在線缺陷檢驗高度整合的複合型工藝平台。在其高真空巡檢模組內，利用微波（MW）或射頻（RF）在密閉腔體內建立強烈交變電場，將通入的特製氣體（如 O2 / Ar / CF4）在低壓下瞬間電離，生成具備高度物理撞擊動能與強烈化學活性的<strong>核心電漿流</strong>。</p>
+                    <p><strong>微觀作用機制：</strong> 電漿中的高能自由基與離子轟擊晶圓表面，能在一秒內引發化學反應，將殘留的奈米級碳氫有機污染物完全轉化為揮發性氣體（CO2 / H2O）抽離，完成**超表面去碳去氧化洗淨**。同時，電漿能在晶圓、中介層或 PCB 表面打出飽和的親水性官能基（如 -OH 鍵），使表面浸潤性呈指數級躍升，從物理源頭上**徹底預防後續黏著、薄膜固化工序因界面附著力不足引發的層離（Delamination）惡性失效**[cite: 3]。</p>
+                </div>
+                <div class="glass-card">
+                    <div class="industry-badge"><i class="fa-solid fa-cloud-arrow-up"></i> 業界對接：智慧工廠多感測器大數據融合（Sensor Fusion）</div>
+                    <p>在工業量產界，CIT 被視為超大型智慧晶圓廠（Gigafab）落實「零缺陷缺陷管理」的核心基礎眼線：</p>
+                    <ul class="tech-list">
+                        <li><strong>多感測器即時大數據融合（Sensor Fusion）：</strong> 在機台運作期間，CIT 巡檢系統同時融合了光學發射光譜（OES，用來實時解析電漿中的化學成分演變與蝕刻終點）、腔體電壓、真空度以及反應副產物能譜，形成多維大數據矩陣，杜絕任何微幅的製程飄移[cite: 3]。</li>
+                        <li><strong>Run-to-Run (R2R) 實時動態閉環回饋：</strong> CIT 線上量測站所捕捉到的幾何線寬超標、薄膜厚度微幅不均等數據，不會只留作記錄，而是會在毫秒間透過先進製程控制系統（APC）反向反饋給前段的微影曝光機（Exposure）或化學氣相沉積（CVD）機台，直接**動態改寫下一片晶圓的加工參數（如曝光劑量、蝕刻時長）**，實現產線自動自適應修正良率[cite: 3]。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: AOI ==================== -->
+        <div id="panel-aoi" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>Inline QC / 02</p>
+                    <h1>AOI (Automated Optical Inspection) 自動光學檢查技術</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-camera"></i> 1. 先進光學取像架構原理</div>
+                    <p>AOI 利用高亮度、具備特定波長配置的工業級多通道 LED 結構打光系統（包含偏振同軸光、高角度環形光、暗視野低角度側光），配合超高像素、極高頻率的**工業線掃描相機（Line Scan Camera）**以及專用高速影像擷取卡（Frame Grabber）[cite: 5]。在配備超高精密空氣軸承（Air Bearing Stage）與線性馬達的無震動運動平台上，進行毫秒級的高速移動同步取像，將晶圓或 PCB 表面大面積幾何圖樣轉化為數位矩陣影像[cite: 3, 5]。</p>
+                </div>
+                <div class="glass-card">
+                    <div class="industry-badge"><i class="fa-solid fa-brain"></i> 業界應用：2D 機器視覺匹配極限與 AI 智慧缺陷分類 (ADC)</div>
+                    <p>在吞吐量極大（High-Throughput）的半導體後段產線與高密度 PCB 產線中，AOI 扮演著大面積篩檢攔截的第一防線[cite: 3, 5]：</p>
+                    <ul class="tech-list">
+                        <li><strong>2D 機器視覺核心攔截：</strong> 透過黃金樣版圖形對比演算法（Template Matching）或邊緣幾何演算，即時抓出表面突發的顆粒污染（Particle）、蝕刻線刮傷（Scratch）、金屬線局部斷路（Open）、微觀短路（Short）以及銲墊殘留物[cite: 3, 5]。</li>
+                        <li><strong>全面引進 AI 智慧瑕疵分類（ADC）：</strong> 傳統 AOI 因為單純依賴幾何對比，極易受到表面反光、氧化斑點干擾，衍生出極高的**虛警率（False Alarm Rate，將正常誤判為瑕疵）**，造成極高的人工複檢負擔。當前產線全面在 AOI 後端部署 YOLO 家族等高階深度學習卷積神經網路模型，實施全自動在線智慧圖片精準過濾與瑕疵分類，達到真正無人化的自動化品管[cite: 5]。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: AXI ==================== -->
+        <div id="panel-axi" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>Inline QC / 03</p>
+                    <h1>AXI (Automated X-ray Inspection) 自動 X 光檢查技術</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-shield-cat"></i> 1. 高能 X 射線穿透與三維體素重建</div>
+                    <p>相較於 AOI 只能看清「表面」，AXI 是刺穿黑膠與金屬外殼的「透視眼」[cite: 3, 4]。儀器內置高電壓密閉式微焦距 X 射線源（Micro-focus X-ray Source），發射高穿透力的 X 光束擊穿結構[cite: 4]。由於銲錫（高密度鉛/錫/銀原子）對 X 射線的阻絕衰減能力遠高於塑料與空氣，數位平板探測器（FPD）能接收到對比度極為強烈的黑白穿透特徵影像[cite: 4]。同動旋轉樣品台收集數百張角度影像後，透過數學 Filtered Back Projection 濾波反投影演算法，在電腦內重構出完整的三維體素（Voxel）模型[cite: 4]。</p>
+                </div>
+                <div class="glass-card">
+                    <div class="industry-badge"><i class="fa-solid fa-house-laptop"></i> 業界應用：隱蔽焊點品管與 2D Radiography 盲區對決</div>
+                    <p>在高密度 SMT 表面黏著產線與先進封裝可靠度失效分析中，AXI 是鐵證級別的工具[cite: 3, 4]：</p>
+                    <ul class="tech-list">
+                        <li><strong>破除 2D X光的取向與深度盲區（Orientation & Depth Problems）：</strong> 傳統 2D X光（平面照相）有重大物理缺陷：一是一旦微小裂紋或缺陷的方向與 X 光入射方向垂直，吸收厚度不變，2D 影像上會**完全隱形（物理盲區）**[cite: 4]；二是 2D 影像將 3D 立體全壓扁成一面，**根本無法判定缺陷到底位在封裝的哪一層深度**[cite: 4]。AXI 透過 3D 電腦斷層消除此盲區，精確抓出 XYZ 坐標[cite: 4]。</li>
+                        <li><strong>不透明盲區銲點全檢：</strong> 全自動判定 BGA 錫球、Flip-Chip 微凸塊內部的**微小空洞體積佔比（Void Ratio）**[cite: 3, 4]，精準揪出假銲、銲錫開路、局部橋接短路、以及多層 3D IC 基板內隱蔽盲孔（Blind Via）的微幅對齊偏離量（Misalignment）[cite: 3, 4]。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: COWOS ==================== -->
+        <div id="panel-cowos" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>Advanced Packaging / 01</p>
+                    <h1>CoWoS (Chip-on-Wafer-on-Substrate) 先進封裝核心檢測鏈</h1>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fa-solid fa-server"></i> 1. 下世代 AI 晶片異質整合巨型骨架</div>
+                    <p>CoWoS（晶圓級晶片載矽載基板封裝）是當前頂級高效能運算（HPC）與 AI 加速晶片（如 Nvidia H100/B200系列）賴以生存的先進封裝王道技術[cite: 3]。其核心製程將極致精密的邏輯運算核心（Logic Die/GPU）與多個高頻寬記憶體（HBM）透過微米級細線寬的異質中介層（Interposer，包含純矽中介層 CoWoS-S、具備局部矽橋連接的 CoWoS-L）垂直堆疊、水平密布整合在超大型多層封裝基板之上[cite: 3]。因為整合跨度大、造價極度昂貴，其品管檢測鏈被譽為半導體後段工藝中最密不透風的防線[cite: 3]。</p>
+                </div>
+                <div class="glass-card">
+                    <div class="industry-badge"><i class="fa-solid fa-trophy"></i> 2. 先進代工廠產線三大絕對品管戰略節點</div>
+                    <p>為達成 Known Good Die (KGD，已知良好晶粒) 戰略，確保最終整顆巨型晶片的高良率，產線在關鍵工序實施了百分之百的硬核技術攔截[cite: 3]：</p>
+                    <ul class="tech-list">
+                        <li><strong>中介層矽穿孔（TSV）深度與充填飽滿度控制：</strong> 在中介層工藝中，TSV 孔徑僅數微米且高寬比極深[cite: 3]。產線全面導入高階紅外線光學相干（IR Metrology）或微焦距 3D-AXI 技術，高精確度透視深孔內部的電鍍填銅，徹底攔截任何內埋空洞或底端不通引發的訊號開路失效[cite: 3]。</li>
+                        <li><strong>Microbump 凸塊與 HBM 接合前共面性全檢：</strong> 在各晶片實施翻轉焊接堆疊前，全面部署高產能的 WLI（白光干涉儀）與 Inline 自動化 AFM，對晶圓上數萬個微凸塊的立體高度、頂部共面度（Coplanarity）進行全數清查，預防多晶片高溫回流銲接後因高度微幅不均引發假銲[cite: 3]。</li>
+                        <li><strong>最終封裝體多介面層離大面積大探傷：</strong> 在經歷黑膠高壓模塑（Molding Compound）與頂層散熱帽（Heat Sink Cap）固化黏著組裝後，全面部署配備多通道、高頻換能器的自動化高速 SAM（掃描聲學顯微鏡）系統，百分之百探查排除晶片、中介層與樹脂介面可能衍生出的超薄層離裂縫（Delamination），遏止晶片出廠在高發熱運作下報廢[cite: 3]。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE: TGV VS TSV ==================== -->
+        <div id="panel-tgv" class="tech-panel">
+            <div class="dashboard-header">
+                <div>
+                    <p>Advanced Packaging / 02</p>
+                    <h1>TGV (Glass Via) 與 TSV (Silicon Via) 技術規格與能力矩陣</h1>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="card-title"><i class="fa-solid fa-table"></i>下世代玻璃穿孔與主流矽穿孔之跨時代物理特性對比</div>
+                <p>隨著 AI 晶片尺寸突破光罩極限（Reticle Limit），傳統矽基中介層與載板開始遭遇物理極限[cite: 2, 3]。以下為下世代核心垂直互連通道 TGV 技術與傳統 TSV 技術的深度對比能力矩陣[cite: 2, 3]：</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">關鍵物理與工程維度</th>
+                            <th style="width: 40%; color: var(--accent-cyan);"><i class="fa-solid fa-gem"></i> TGV (Through Glass Via) 玻璃穿孔技術</th>
+                            <th style="width: 40%; color: var(--accent-blue);"><i class="fa-solid fa-cubes"></i> TSV (Through Silicon Via) 矽穿孔 techniques[cite: 2]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>絕緣本質與高頻介電損耗[cite: 2]</strong></td>
+                            <td><strong>具備絕佳天然絕緣優勢[cite: 2]。</strong> 玻璃材料本身即為極佳的電絕緣體，其介電常數僅為矽的三分之一[cite: 2]。在高頻、超高頻寬（如 5G/6G 射頻通信、高速伺服器晶片、光電共同封裝 CPO）訊號傳輸下，基板損耗與寄生效應大幅暴跌 2-3 個數量級，訊號極度純淨、低失真[cite: 2]。</td>
+                            <td><strong>較高且製程繁瑣[cite: 2]。</strong> 矽本質上屬於半導體，在高頻高速電氣訊號導通下極易引發高介電損耗與基板漏電流[cite: 2]。孔壁內部必須耗費高昂工時，精密沉積 patterning 一層極薄的二氧化矽絕緣襯墊層（Liner）以防電路短路[cite: 2]。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>大尺寸熱機械應力與熱翹曲[cite: 2]</strong></td>
+                            <td>玻璃材料的熱膨脹係數（CTE）具備高度的可調配性[cite: 2]。即使在基板厚度減薄到小於 $100\,\mu\text{m}$ 的極限狀況下，其結構熱機械穩定度依舊極強，<strong>能從根本上強力抑制超大尺寸先進封裝在溫度循環中發生的熱翹曲（Warpage）與材料脆裂失效</strong>，確保高密度 3D 整合的精準對齊[cite: 2]。</td>
+                            <td>矽與內填的導電銅（Copper）互連線之間存在極大的 CTE 熱匹配落差（嚴重熱錯配）。在產線高溫加工與冷卻循環中，超薄矽中介層極易發生大面積結構彎曲變形與應力龜裂，衝擊長期壽命與產品可靠度[cite: 2]。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>製造工藝成本與面板級量產[cite: 2]</strong></td>
+                            <td><strong>具備顛覆性的絕對成本優勢[cite: 2]。</strong> 大尺寸與超薄玻璃載板基材更易取得（如 Corning、康寧等大廠提供大於 $2\,\text{m}\times 2\,\text{m}$ 級面板玻璃）[cite: 2]。因為**製程完全免除沉積絕緣層、也無需高難度晶圓減薄製程**，其生產成本僅有矽中介層的**八分之一（1/8 Cost）**，完美對接大面積面板級封裝（PLP）[cite: 2]。</td>
+                            <td>成本極度高昂且侷限[cite: 2]。高度依賴前段昂貴的高真空深度離子蝕刻（DRIE）、低壓化學氣相沉積（LPCVD）絕緣層以及高風險的後段晶圓減薄（Backside Thinning）工藝，且嚴格鎖定在產能受限的圓形 12吋矽晶圓載體[cite: 2]。</td>
+                        </tr>
+                        <tr>
+                            <td><strong>元件與通道電性量測實務[cite: 2]</strong></td>
+                            <td>由於玻璃獨特的超低介電損耗本質，傳統量測儀器難以捕捉極其微幅的電容變更，**在業界實務上必須配置極度高感度、高度特化的尖端精密電阻與電容（R/C）量測設備與高頻網絡分析儀（VNA）**，用以精確提取微觀散射參數（S-parameters）評估訊號傳輸特徵[cite: 2]。</td>
+                            <td>技術極度量產且電性測試極為成熟。主要透過標準高精密阻抗分析儀（Impedance Analyzer）或晶圓級探針台（Probe Testing）進行高速在線電訊號探針測試，用以快速判定 TSV 孔內是否存在填銅斷裂或開路短路[cite: 2, 3]。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    function showPanel(panelId) {
+        // 1. 隱藏當前所有的面板
+        const panels = document.querySelectorAll('.tech-panel');
+        panels.forEach(panel => panel.classList.remove('active'));
+        
+        // 2. 取消側邊欄所有選單項目的 active 狀態
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => item.classList.remove('active'));
+        
+        // 3. 點亮當前選單並顯示面板
+        document.getElementById('panel-' + panelId).classList.add('active');
+        event.currentTarget.classList.add('active');
+        
+        // 4. 平滑捲動回網頁頂端
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
